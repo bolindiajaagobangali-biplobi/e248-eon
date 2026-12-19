@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "e248-eon",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-18",
+  "account_id": "8f4db1bcc7440938d5e015502c165575",
+
+  "vars": {
+    "E248_EON_RELEASE_DATE": "2026-01-18"
+  },
+
+  "kv_namespaces": [
+    {
+      "binding": "EON_KV",
+      "id": "cf49d55c33774156b92aba8a679fde22"
+    }
+  ],
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}

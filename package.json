@@ -1,0 +1,14 @@
+{
+  "name": "bol-india-e248-eon",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bol India Universe Map hosted through the E248 EON Cloudflare Worker and Leaflet bridge",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "whoami": "wrangler whoami"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
