@@ -158,3 +158,28 @@ The website may explain the proposal, but must not imply that CloudCoin can curr
 5. What offline institutions or local processes can receive and verify participation?
 
 **Implementation rule:** do not replace the existing map homepage or deploy a domain-routing change until the current production route and domain binding have been confirmed.
+
+
+## 10. PR — Psychological Rhythm (human-experience principle)
+
+**PR means Psychological Rhythm.** It is a design principle for the emotional and cognitive journey through Bol India and EON. The aim is to make participation understandable, meaningful and welcoming — never manipulative, compulsive, or addictive.
+
+The intended five-stage rhythm is:
+
+1. **Curiosity** — help a person understand what the platform is and invite exploration without pressure.
+2. **Excitement** — make discovery engaging through clear, useful opportunities and meaningful progress.
+3. **Connection** — help people find communities, people, ideas and shared interests.
+4. **Trust** — earn confidence through privacy, transparent rules, reliable evidence, accessibility and accountability.
+5. **Satisfaction** — show people the real value and outcome of their participation, without manufacturing urgency or reward loops.
+
+### Product-design requirements
+
+- Every important user journey should make its next step clear and voluntary.
+- Do not use deceptive scarcity, shame, fear, social pressure, streak penalties, or endless engagement loops.
+- Do not rank a person's worth by followers, likes, wealth, status or activity volume.
+- Give users control over notifications, visibility, connected accounts and participation.
+- Make trust visible through sources, verification labels, explanations, correction paths and appeal routes.
+- Measure success through comprehension, task completion, accessibility, user-reported usefulness and meaningful outcomes — not time spent or compulsive return frequency.
+- Respect different cognitive, sensory and physical access needs; provide calm, readable and low-bandwidth experiences.
+
+**Core rule:** People should return because Bol India offers value, belonging and purpose — not because the platform exploits their attention.
