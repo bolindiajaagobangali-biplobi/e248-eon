@@ -35,6 +35,16 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{bac
 footer{color:var(--muted);font-size:12px;padding:4px 2px 18px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:480px}}
 @media(max-width:520px){main{padding:10px}.toolbar{grid-template-columns:1fr 1fr}.panel{padding:11px}.two{grid-template-columns:1fr}#map{height:430px}}
+
+/* CYBORG CITY visual system */
+#map{background:#050914}
+.leaflet-container{background:#050914;color:#d9f7ff}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:rgba(7,16,34,.97);color:#e8faff;border:1px solid #16d9ff;box-shadow:0 0 22px #00cfff55}
+.leaflet-control-zoom a,.leaflet-control-attribution{background:rgba(5,13,29,.9)!important;color:#a9efff!important;border-color:#1a8eaa!important}
+.cyber-marker{width:13px;height:13px;border:2px solid #9af7ff;border-radius:50%;background:#00d9ff;box-shadow:0 0 7px #00d9ff,0 0 17px #00bfff,0 0 28px #7b61ff;position:relative}
+.cyber-marker:after{content:"";position:absolute;inset:-7px;border:1px solid #00d9ff;border-radius:50%;animation:cyber-pulse 2s ease-out infinite}
+@keyframes cyber-pulse{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.cyber-city-label{color:#bffaff;font:700 11px/1.2 system-ui;letter-spacing:.09em;text-shadow:0 0 5px #00d9ff,0 0 12px #00aaff;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -58,7 +68,7 @@ footer{color:var(--muted);font-size:12px;padding:4px 2px 18px}
           <button class="primary" id="locate">Use my location</button>
           <button id="nathuahat">Nathuahat</button>
           <button id="majhiyali">Majhiyali area</button>
-          <select id="layer" aria-label="Map layer"><option value="street">Street map · Esri</option><option value="sat">Satellite imagery · Esri</option><option value="topo">Topographic map · Esri</option></select>
+          <select id="layer" aria-label="Map layer"><option value="street">Street map · Esri</option><option value="sat">Satellite imagery · Esri</option><option value="topo">Topographic map · Esri</option><option value="cyborg">CYBORG CITY · Night network</option></select>
           <label style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #35516a;border-radius:8px;background:#0c1a29">
             <input type="checkbox" id="viirsToggle" style="accent-color:#67d5bd"> NASA VIIRS night lights
           </label>
@@ -192,16 +202,34 @@ const topo=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Wor
  maxZoom:19,
  attribution:'Tiles © Esri — Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCAN, METI, TomTom'
 });
+const cyborgBase=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Tiles © Esri"});
+const cyborgLabels=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Labels © Esri"});
+const cyberNetwork=L.layerGroup();
+const cyberHubs=[
+ {name:"NATHUAHAT",coords:[26.7145,88.9043]},
+ {name:"SILIGURI",coords:[26.7271,88.3953]},
+ {name:"JALPAIGURI",coords:[26.52,88.73]},
+ {name:"COOCH BEHAR",coords:[26.32,89.45]},
+ {name:"DARJEELING",coords:[27.041,88.266]}
+];
+[[0,1],[0,2],[1,2],[1,4],[2,3],[3,4]].forEach(([a,b])=>L.polyline([cyberHubs[a].coords,cyberHubs[b].coords],{color:"#00d9ff",weight:2,opacity:.72,dashArray:"7 11"}).addTo(cyberNetwork));
+cyberHubs.forEach(h=>{
+ L.circleMarker(h.coords,{radius:5,color:"#b5fbff",weight:2,fillColor:"#00d9ff",fillOpacity:1}).bindPopup("<b>"+h.name+"</b><br>North Bengal network node · approximate reference").addTo(cyberNetwork);
+ L.marker(h.coords,{interactive:false,icon:L.divIcon({className:"",html:'<span class="cyber-city-label">'+h.name+'</span>',iconSize:[110,16],iconAnchor:[-8,18]})}).addTo(cyberNetwork);
+});
 let activeBase=street;
 street.addTo(map);
 function switchBase(name){
- const next=name==="sat"?satellite:(name==="topo"?topo:street);
+ const next=name==="sat"?satellite:(name==="topo"?topo:(name==="cyborg"?cyborgBase:street));
  if(activeBase && map.hasLayer(activeBase)) map.removeLayer(activeBase);
+ if(map.hasLayer(cyborgLabels)) map.removeLayer(cyborgLabels);
+ if(map.hasLayer(cyberNetwork)) map.removeLayer(cyberNetwork);
  activeBase=next; activeBase.addTo(map);
- const label=name==="sat"?"Esri satellite imagery":(name==="topo"?"Esri topographic map":"Esri street map");
- document.getElementById("mapStatus").textContent=`Map layer: ${label}. If tiles fail, check your internet connection or try another layer.`;
+ if(name==="cyborg"){cyborgLabels.addTo(map);cyberNetwork.addTo(map);}
+ const label=name==="sat"?"Esri satellite imagery":(name==="topo"?"Esri topographic map":(name==="cyborg"?"CYBORG CITY · dark basemap + North Bengal network":"Esri street map"));
+ document.getElementById("mapStatus").textContent=`Map layer: ${label}. City links are illustrative regional connections; node positions are approximate.`;
 }
-[street,satellite,topo].forEach(layer=>layer.on("tileerror",()=>{
+[street,satellite,topo,cyborgBase,cyborgLabels].forEach(layer=>layer.on("tileerror",()=>{
  document.getElementById("mapStatus").textContent="Map tiles could not load from Esri. Check your internet connection or try another layer later.";
 }));
 document.getElementById("layer").addEventListener("change",e=>switchBase(e.target.value));
@@ -234,7 +262,8 @@ document.getElementById("viirsOpacity").addEventListener("input",e=>{
 });
 let markers=[];
 function addMarker(p){
- const m=L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.category)} · ${escapeHtml(p.village)}<br><small>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</small><br><small>${escapeHtml(p.notes)}</small>`);
+ const cyberIcon=L.divIcon({className:"",html:'<div class="cyber-marker"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+ const m=L.marker([p.lat,p.lng],{icon:cyberIcon}).addTo(map).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${escapeHtml(p.category)} · ${escapeHtml(p.village)}<br><small>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</small><br><small>${escapeHtml(p.notes)}</small>`);
  m.on("click",()=>selectLocation(p.lat,p.lng,p.name)); markers.push(m); return m;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
